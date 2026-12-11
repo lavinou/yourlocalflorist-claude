@@ -1,0 +1,12 @@
+{
+  "name": "yourlocalflorist",
+  "owner": { "name": "Your Local Florist" },
+  "description": "Ask Claude about your flower shop: orders, deliveries, sales and delivery areas.",
+  "plugins": [
+    {
+      "name": "yourlocalflorist",
+      "source": "./plugin",
+      "description": "Connects Claude to your shop on Your Local Florist (read-only) and knows how to run the usual shop reports."
+    }
+  ]
+}

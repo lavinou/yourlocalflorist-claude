@@ -1,0 +1,19 @@
+{
+  "name": "yourlocalflorist",
+  "version": "0.1.0",
+  "description": "Connects Claude to your shop on Your Local Florist (read-only) and knows how to run the usual shop reports.",
+  "author": {
+    "name": "Your Local Florist"
+  },
+  "homepage": "https://github.com/lavinou/yourlocalflorist-claude",
+  "repository": "https://github.com/lavinou/yourlocalflorist-claude",
+  "license": "Apache-2.0",
+  "keywords": [
+    "florist",
+    "flower shop",
+    "orders",
+    "sales",
+    "reports"
+  ],
+  "privacyPolicyUrl": "https://www.yourlocalflorist.app/privacy"
+}
