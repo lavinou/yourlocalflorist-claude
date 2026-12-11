@@ -19,6 +19,10 @@ disconnect it any time in Your Local Florist under *Settings → AI apps*.
 
 Plugins added here also show up in Claude Code.
 
+Or download `yourlocalflorist-plugin-vX.Y.Z.zip` from the
+[latest release](https://github.com/lavinou/yourlocalflorist-claude/releases/latest)
+and use **Add** → **Upload plugin** instead.
+
 ### Claude Code (terminal)
 
 ```
@@ -52,5 +56,16 @@ https://mcp.yourlocalflorist.app/mcp
 - `plugin/.mcp.json` — the connection to `https://mcp.yourlocalflorist.app/mcp`.
   No keys or secrets: each person signs in with their own account.
 - `plugin/skills/shop-reports` — tells Claude which report answers which question.
+
+## Releasing a change
+
+1. Change the plugin on a branch, raise `version` in
+   `plugin/.claude-plugin/plugin.json` ([semver](https://semver.org): patch for a
+   fix, minor for something new, major when something stops working the old way)
+   and add a `## X.Y.Z` section to `CHANGELOG.md`. The check fails without both:
+   installed copies only update when the version moves.
+2. Open a pull request. *Check the plugin* runs Claude Code's validator on it.
+3. Merge it. *Release the plugin* tags `vX.Y.Z` and publishes a release with the
+   zip, its notes taken from the changelog. People who added the marketplace get the new version from `main`.
 
 Privacy: https://www.yourlocalflorist.app/privacy

@@ -1,0 +1,58 @@
+name: Check the plugin
+
+# Every pull request, and every push to main: the marketplace and the plugin must
+# pass Claude Code's own validator, warnings included. A pull request that changes
+# the plugin must also raise its version, or people who installed it never get
+# the change (Claude Code updates a plugin only when its version moves), and
+# CHANGELOG.md must say what changed in it.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code@2
+
+      - name: Validate the marketplace
+        run: claude plugin validate . --strict
+
+      - name: Validate the plugin
+        run: claude plugin validate ./plugin --strict
+
+      - name: The version moves when the plugin changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          changed=$(git diff --name-only "$BASE"...HEAD -- plugin .claude-plugin)
+          if [ -z "$changed" ]; then
+            echo "The plugin is unchanged; no version needed."
+            exit 0
+          fi
+          new=$(jq -r .version plugin/.claude-plugin/plugin.json)
+          old=$(git show "$BASE:plugin/.claude-plugin/plugin.json" 2>/dev/null | jq -r .version || true)
+          echo "Version: ${old:-none} -> $new"
+          if [ -n "$old" ] && [ "$old" = "$new" ]; then
+            echo "::error file=plugin/.claude-plugin/plugin.json::The plugin changed but its version is still $new. Raise \"version\" so installed copies update."
+            exit 1
+          fi
+          if ! grep -qE "^## $new( |$)" CHANGELOG.md; then
+            echo "::error file=CHANGELOG.md::Add a '## $new' section to CHANGELOG.md saying what changed."
+            exit 1
+          fi

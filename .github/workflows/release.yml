@@ -1,0 +1,75 @@
+name: Release the plugin
+
+# When main gets a plugin version that has no release yet: tag it vX.Y.Z and
+# publish a GitHub Release with the plugin as a zip, for people who add it in
+# Claude by uploading a file (Customize -> Plugins -> Upload plugin). People who
+# added the marketplace get it from main directly.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Which version is on main
+        id: version
+        run: |
+          version=$(jq -r .version plugin/.claude-plugin/plugin.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
+            echo "v$version is already released; nothing to do."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.version.outputs.new == 'true'
+        with:
+          node-version: 22
+
+      - name: Validate before releasing
+        if: steps.version.outputs.new == 'true'
+        run: |
+          npm install -g @anthropic-ai/claude-code@2
+          claude plugin validate . --strict
+          claude plugin validate ./plugin --strict
+
+      - name: Zip the plugin
+        if: steps.version.outputs.new == 'true'
+        run: |
+          cd plugin
+          zip -r -X "../yourlocalflorist-plugin-v${{ steps.version.outputs.version }}.zip" . -x '.DS_Store'
+
+      - name: Publish the release
+        if: steps.version.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # The release notes are this version's section of CHANGELOG.md.
+          awk -v v="$VERSION" '
+            $0 ~ "^## " v "( |$)" { on = 1; next }
+            on && /^## / { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error file=CHANGELOG.md::No '## $VERSION' section in CHANGELOG.md."
+            exit 1
+          fi
+          gh release create "v$VERSION" "yourlocalflorist-plugin-v$VERSION.zip" \
+            --target "$GITHUB_SHA" \
+            --title "Your Local Florist for Claude v$VERSION" \
+            --notes-file notes.md
