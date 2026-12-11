@@ -4,7 +4,7 @@ Each version of the Your Local Florist plugin. The newest is first; the version
 is the one in `plugin/.claude-plugin/plugin.json`, and each is released as the
 tag `vX.Y.Z`.
 
-## 0.1.0 — 2026-12-10
+## 0.1.0 — 2026-12-11
 
 - First release: connects Claude to your shop on Your Local Florist, read-only
   (`https://mcp.yourlocalflorist.app/mcp`).
