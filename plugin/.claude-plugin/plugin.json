@@ -1,6 +1,6 @@
 {
   "name": "yourlocalflorist",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Connects Claude to your shop on Your Local Florist (read-only) and knows how to run the usual shop reports.",
   "author": {
     "name": "Your Local Florist"
